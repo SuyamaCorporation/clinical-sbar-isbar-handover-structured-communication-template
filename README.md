@@ -1,0 +1,1 @@
+Situation・Background・Assessment・Recommendationの4項目で臨床申し送りを構造化するテンプレートエディタ。急性期・術後・精神科・一般病棟の4種プリセット、バイタルサイン簡易入力、印刷用文書生成機能付き。入力内容はlocalStorageに自動保存される。

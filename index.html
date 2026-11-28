@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>臨床 SBAR 申し送りテンプレート</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen">
+<div class="max-w-4xl mx-auto px-4 py-6">
+  <h1 class="text-3xl font-bold text-teal-400 mb-1">🏥 SBAR 臨床申し送りテンプレート</h1>
+  <p class="text-gray-400 mb-6">Situation · Background · Assessment · Recommendation</p>
+
+  <!-- Preset Buttons -->
+  <div class="flex flex-wrap gap-2 mb-6" role="group" aria-label="プリセット選択">
+    <span class="text-sm text-gray-400 self-center">プリセット：</span>
+    <button onclick="loadPreset('acute')" class="bg-red-700 hover:bg-red-600 px-3 py-1 rounded text-sm font-medium focus:outline-none focus:ring-2 focus:ring-red-400">急性期</button>
+    <button onclick="loadPreset('post-op')" class="bg-orange-700 hover:bg-orange-600 px-3 py-1 rounded text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-400">術後</button>
+    <button onclick="loadPreset('psych')" class="bg-purple-700 hover:bg-purple-600 px-3 py-1 rounded text-sm font-medium focus:outline-none focus:ring-2 focus:ring-purple-400">精神科</button>
+    <button onclick="loadPreset('general')" class="bg-blue-700 hover:bg-blue-600 px-3 py-1 rounded text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-400">一般病棟</button>
+    <button onclick="clearAll()" class="bg-gray-600 hover:bg-gray-500 px-3 py-1 rounded text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gray-400 ml-auto">クリア</button>
+  </div>
+
+  <!-- Patient Info -->
+  <div class="bg-slate-800 rounded-xl p-5 mb-5" role="region" aria-label="患者基本情報">
+    <h2 class="text-sm font-bold text-gray-400 uppercase tracking-widest mb-3">患者基本情報</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div>
+        <label class="text-xs text-gray-400 block mb-1" for="pt-name">患者氏名</label>
+        <input id="pt-name" type="text" placeholder="山田 太郎" class="w-full bg-slate-700 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400">
+      </div>
+      <div>
+        <label class="text-xs text-gray-400 block mb-1" for="pt-id">ID</label>
+        <input id="pt-id" type="text" placeholder="000001" class="w-full bg-slate-700 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400">
+      </div>
+      <div>
+        <label class="text-xs text-gray-400 block mb-1" for="pt-age">年齢</label>
+        <input id="pt-age" type="text" placeholder="65歳 男性" class="w-full bg-slate-700 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400">
+      </div>
+      <div>
+        <label class="text-xs text-gray-400 block mb-1" for="pt-room">病室</label>
+        <input id="pt-room" type="text" placeholder="301号室" class="w-full bg-slate-700 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400">
+      </div>
+    </div>
+  </div>
+
+  <!-- SBAR Sections -->
+  <div class="space-y-4 mb-6">
+    <!-- S: Situation -->
+    <div class="bg-slate-800 rounded-xl p-5" role="region" aria-label="S：状況">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="bg-red-500 text-white font-bold text-xl w-10 h-10 rounded-full flex items-center justify-center">S</span>
+        <div>
+          <h2 class="font-bold text-red-300">Situation（状況）</h2>
+          <p class="text-xs text-gray-400">現在起きていること・申し送りの目的</p>
+        </div>
+      </div>
+      <textarea id="s-text" rows="4" placeholder="【状況】何が起きているか、なぜ連絡しているか..."
+        class="w-full bg-slate-700 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-400 resize-y"
+        oninput="autosave()"></textarea>
+    </div>
+
+    <!-- B: Background -->
+    <div class="bg-slate-800 rounded-xl p-5" role="region" aria-label="B：背景">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="bg-orange-500 text-white font-bold text-xl w-10 h-10 rounded-full flex items-center justify-center">B</span>
+        <div>
+          <h2 class="font-bold text-orange-300">Background（背景）</h2>
+          <p class="text-xs text-gray-400">関連する臨床背景・入院経緯・既往歴</p>
+        </div>
+      </div>
+      <textarea id="b-text" rows="4" placeholder="【背景】診断名、入院日、既往歴、アレルギー、現在の治療内容..."
+        class="w-full bg-slate-700 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 resize-y"
+        oninput="autosave()"></textarea>
+    </div>
+
+    <!-- A: Assessment -->
+    <div class="bg-slate-800 rounded-xl p-5" role="region" aria-label="A：評価">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="bg-yellow-500 text-black font-bold text-xl w-10 h-10 rounded-full flex items-center justify-center">A</span>
+        <div>
+          <h2 class="font-bold text-yellow-300">Assessment（評価）</h2>
+          <p class="text-xs text-gray-400">問題の評価・バイタルサイン・観察所見</p>
+        </div>
+      </div>
+      <textarea id="a-text" rows="4" placeholder="【評価】バイタルサイン、症状の重症度アセスメント、懸念している問題..."
+        class="w-full bg-slate-700 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400 resize-y"
+        oninput="autosave()"></textarea>
+      <!-- Vitals Quick Input -->
+      <div class="mt-3 grid grid-cols-3 md:grid-cols-6 gap-2">
+        <div>
+          <label class="text-xs text-gray-400 block mb-1" for="v-bp">血圧</label>
+          <input id="v-bp" type="text" placeholder="120/80" class="w-full bg-slate-700 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-yellow-400" oninput="updateVitals()">
+        </div>
+        <div>
+          <label class="text-xs text-gray-400 block mb-1" for="v-hr">脈拍</label>
+          <input id="v-hr" type="text" placeholder="72" class="w-full bg-slate-700 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-yellow-400" oninput="updateVitals()">
+        </div>
+        <div>
+          <label class="text-xs text-gray-400 block mb-1" for="v-rr">呼吸数</label>
+          <input id="v-rr" type="text" placeholder="18" class="w-full bg-slate-700 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-yellow-400" oninput="updateVitals()">
+        </div>
+        <div>
+          <label class="text-xs text-gray-400 block mb-1" for="v-temp">体温</label>
+          <input id="v-temp" type="text" placeholder="37.2" class="w-full bg-slate-700 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-yellow-400" oninput="updateVitals()">
+        </div>
+        <div>
+          <label class="text-xs text-gray-400 block mb-1" for="v-spo2">SpO2</label>
+          <input id="v-spo2" type="text" placeholder="98%" class="w-full bg-slate-700 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-yellow-400" oninput="updateVitals()">
+        </div>
+        <div>
+          <label class="text-xs text-gray-400 block mb-1" for="v-gcs">意識</label>
+          <input id="v-gcs" type="text" placeholder="清明" class="w-full bg-slate-700 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-yellow-400" oninput="updateVitals()">
+        </div>
+      </div>
+    </div>
+
+    <!-- R: Recommendation -->
+    <div class="bg-slate-800 rounded-xl p-5" role="region" aria-label="R：提案">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="bg-teal-500 text-white font-bold text-xl w-10 h-10 rounded-full flex items-center justify-center">R</span>
+        <div>
+          <h2 class="font-bold text-teal-300">Recommendation（提案・依頼）</h2>
+          <p class="text-xs text-gray-400">必要な対応・指示の確認・提案する処置</p>
+        </div>
+      </div>
+      <textarea id="r-text" rows="4" placeholder="【提案・依頼】何をしてほしいか、指示の確認、緊急度..."
+        class="w-full bg-slate-700 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400 resize-y"
+        oninput="autosave()"></textarea>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="flex flex-wrap gap-3 mb-6">
+    <button onclick="generateDoc()" class="bg-teal-500 hover:bg-teal-400 text-black font-bold px-5 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-300">
+      📄 申し送り文書を生成
+    </button>
+    <button onclick="printDoc()" class="bg-blue-600 hover:bg-blue-500 px-5 py-2 rounded-lg font-medium focus:outline-none focus:ring-2 focus:ring-blue-300">
+      🖨️ 印刷
+    </button>
+    <button onclick="copyToClipboard()" class="bg-gray-600 hover:bg-gray-500 px-5 py-2 rounded-lg font-medium focus:outline-none focus:ring-2 focus:ring-gray-300">
+      📋 コピー
+    </button>
+  </div>
+
+  <!-- Generated Document -->
+  <div id="doc-output" class="hidden bg-slate-800 rounded-xl p-6 print:block" role="region" aria-label="生成された申し送り文書">
+    <div id="doc-content" class="font-mono text-sm text-gray-200 whitespace-pre-wrap leading-relaxed"></div>
+  </div>
+</div>
+
+<style>
+@media print {
+  body { background: white; color: black; }
+  .no-print { display: none !important; }
+  #doc-output { background: white; color: black; border: 1px solid #ccc; }
+  #doc-content { color: black; }
+}
+</style>
+
+<script>
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+}
+
+const PRESETS = {
+  acute: {
+    s: '【S: Situation - 状況】\n患者：[氏名]が急激な[症状]を呈しており、至急対応が必要です。\n現在時刻：[時刻]、担当看護師：[名前]より報告いたします。',
+    b: '【B: Background - 背景】\n診断名：[主診断]\n入院日：[日付]\n既往歴：[既往]\nアレルギー：[薬剤アレルギー等]\n現在の主な治療：[治療内容]\n直近の経過：[経過概要]',
+    a: '【A: Assessment - 評価】\nバイタルサイン：BP []/[], HR [], RR [], BT []℃, SpO2 []%\n現在の状態：[症状の詳細]\n重症度評価：[緊急度]\n考えられる原因：[アセスメント]',
+    r: '【R: Recommendation - 提案・依頼】\n以下をお願いしたく連絡いたしました：\n1. [緊急対応の依頼]\n2. [指示の確認]\n3. [必要な検査・処置]\n対応時間の目安：至急（[分]以内）'
+  },
+  'post-op': {
+    s: '【S: Situation - 状況】\n術後[N]日目の患者[氏名]について、[術後合併症/症状]が認められます。\n術式：[手術名]（[日付]施行）',
+    b: '【B: Background - 背景】\n診断名：[術前診断]\n施行術式：[手術名]\n麻酔：[全身/局所麻酔]\n術中出血：[mL]、輸血：[有無]\nドレーン類：[有無・種類]\n術後合併症リスク：[DVT/感染等]',
+    a: '【A: Assessment - 評価】\nバイタルサイン：BP []/[], HR [], RR [], BT []℃\n創部状態：[発赤/腫脹/滲出液等]\nドレーン排液：[量/性状]\n疼痛スコア：[NRS]/10\n水分出納：IN [] / OUT []\n排ガス/排便：[有無]',
+    r: '【R: Recommendation - 提案・依頼】\n1. [医師診察の依頼]\n2. [追加検査の依頼]\n3. [疼痛管理・投薬変更の確認]\n4. [ドレーン管理の確認]'
+  },
+  psych: {
+    s: '【S: Situation - 状況】\n精神科入院中の患者[氏名]について、[行動変化/精神症状]が認められます。\n安全確保の観点から報告いたします。',
+    b: '【B: Background - 背景】\n診断名：[精神科診断]\n入院形態：[任意/医療保護]\n入院日：[日付]\n現行薬物療法：[薬剤名・用量]\n自傷他害リスク：[評価]\n直近の病状経過：[経過]',
+    a: '【A: Assessment - 評価】\n現在の精神状態：[幻覚/妄想/気分等]\n行動観察：[興奮/隔離/拒食等]\n認知機能：[見当識等]\n身体的訴え：[有無]\nリスクアセスメント：[自傷/他害/転倒リスク]',
+    r: '【R: Recommendation - 提案・依頼】\n1. [精神科医への連絡・診察依頼]\n2. [観察レベルの変更確認]\n3. [薬剤変更・頓用使用の可否確認]\n4. [隔離・身体拘束の可否確認]'
+  },
+  general: {
+    s: '【S: Situation - 状況】\n[病棟名]入院中の患者[氏名]について、[症状・変化]のため報告いたします。\n担当看護師：[名前]',
+    b: '【B: Background - 背景】\n主病名：[診断]\n入院理由：[入院契機]\n既往歴：[既往]\nADL：[自立/一部介助/全介助]\n現在の治療・ケア：[点滴/投薬等]',
+    a: '【A: Assessment - 評価】\nバイタルサイン：BP []/[], HR [], BT []℃, SpO2 []%\n症状の変化：[前回比較]\n懸念事項：[看護師としてのアセスメント]',
+    r: '【R: Recommendation - 提案・依頼】\n1. [診察・電話指示の依頼]\n2. [検査オーダーの依頼]\n3. [処置・投薬の確認]'
+  }
+};
+
+function loadPreset(type) {
+  const p = PRESETS[type];
+  if (!p) return;
+  document.getElementById('s-text').value = p.s;
+  document.getElementById('b-text').value = p.b;
+  document.getElementById('a-text').value = p.a;
+  document.getElementById('r-text').value = p.r;
+  autosave();
+}
+
+function clearAll() {
+  ['s-text','b-text','a-text','r-text','pt-name','pt-id','pt-age','pt-room','v-bp','v-hr','v-rr','v-temp','v-spo2','v-gcs'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('doc-output').classList.add('hidden');
+  localStorage.removeItem('sbar_data');
+}
+
+function autosave() {
+  const data = {
+    ptName: document.getElementById('pt-name').value,
+    ptId: document.getElementById('pt-id').value,
+    ptAge: document.getElementById('pt-age').value,
+    ptRoom: document.getElementById('pt-room').value,
+    s: document.getElementById('s-text').value,
+    b: document.getElementById('b-text').value,
+    a: document.getElementById('a-text').value,
+    r: document.getElementById('r-text').value,
+  };
+  localStorage.setItem('sbar_data', JSON.stringify(data));
+}
+
+function updateVitals() {
+  const bp = document.getElementById('v-bp').value;
+  const hr = document.getElementById('v-hr').value;
+  const rr = document.getElementById('v-rr').value;
+  const temp = document.getElementById('v-temp').value;
+  const spo2 = document.getElementById('v-spo2').value;
+  const gcs = document.getElementById('v-gcs').value;
+  if (bp || hr || rr || temp || spo2 || gcs) {
+    const vitals = `バイタルサイン：BP ${bp || '-'}, HR ${hr || '-'}/分, RR ${rr || '-'}/分, BT ${temp || '-'}℃, SpO2 ${spo2 || '-'}, 意識 ${gcs || '-'}`;
+    const aText = document.getElementById('a-text');
+    // Update or prepend vitals line
+    const lines = aText.value.split('\n');
+    const vitalIdx = lines.findIndex(l => l.startsWith('バイタルサイン'));
+    if (vitalIdx >= 0) { lines[vitalIdx] = vitals; aText.value = lines.join('\n'); }
+    else { aText.value = vitals + (aText.value ? '\n' + aText.value : ''); }
+    autosave();
+  }
+}
+
+function generateDoc() {
+  const now = new Date();
+  const dateStr = now.toLocaleString('ja-JP');
+  const ptName = document.getElementById('pt-name').value;
+  const ptId = document.getElementById('pt-id').value;
+  const ptAge = document.getElementById('pt-age').value;
+  const ptRoom = document.getElementById('pt-room').value;
+  const s = document.getElementById('s-text').value;
+  const b = document.getElementById('b-text').value;
+  const a = document.getElementById('a-text').value;
+  const r = document.getElementById('r-text').value;
+
+  const lines = [
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+    '　　　　SBAR 臨床申し送り文書',
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+    `作成日時：${dateStr}`,
+    '',
+    `患者氏名：${ptName || '（未入力）'}　　ID：${ptId || '-'}`,
+    `年齢・性別：${ptAge || '-'}　　　病室：${ptRoom || '-'}`,
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+    '',
+    '■ S（Situation：状況）',
+    s || '（未入力）',
+    '',
+    '■ B（Background：背景）',
+    b || '（未入力）',
+    '',
+    '■ A（Assessment：評価）',
+    a || '（未入力）',
+    '',
+    '■ R（Recommendation：提案・依頼）',
+    r || '（未入力）',
+    '',
+    '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+    '以上、SBAR形式による申し送りを完了します。',
+  ];
+
+  const docEl = document.getElementById('doc-content');
+  docEl.textContent = lines.join('\n');
+  document.getElementById('doc-output').classList.remove('hidden');
+  document.getElementById('doc-output').scrollIntoView({ behavior: 'smooth' });
+}
+
+function printDoc() {
+  generateDoc();
+  setTimeout(() => window.print(), 300);
+}
+
+function copyToClipboard() {
+  generateDoc();
+  const text = document.getElementById('doc-content').textContent;
+  navigator.clipboard.writeText(text).then(() => alert('クリップボードにコピーしました'));
+}
+
+// Load saved data
+const saved = JSON.parse(localStorage.getItem('sbar_data') || '{}');
+if (saved.ptName) document.getElementById('pt-name').value = saved.ptName;
+if (saved.ptId) document.getElementById('pt-id').value = saved.ptId;
+if (saved.ptAge) document.getElementById('pt-age').value = saved.ptAge;
+if (saved.ptRoom) document.getElementById('pt-room').value = saved.ptRoom;
+if (saved.s) document.getElementById('s-text').value = saved.s;
+if (saved.b) document.getElementById('b-text').value = saved.b;
+if (saved.a) document.getElementById('a-text').value = saved.a;
+if (saved.r) document.getElementById('r-text').value = saved.r;
+</script>
+</body>
+</html>
